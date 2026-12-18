@@ -1,0 +1,57 @@
+const Ticket = require('../models/Ticket');
+const { asyncHandler } = require('../middleware/errorHandler');
+
+// Only allow these fields from the request body
+const pickFields = (body) => {
+  const allowed = ['title', 'description', 'priority', 'status'];
+  const data = {};
+  allowed.forEach((key) => {
+    if (body[key] !== undefined) data[key] = body[key];
+  });
+  return data;
+};
+
+const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// POST /api/tickets
+const createTicket = asyncHandler(async (req, res) => {
+  const ticket = await Ticket.create(pickFields(req.body));
+  res.status(201).json(ticket);
+});
+
+// GET /api/tickets?status=Open&search=login
+const getTickets = asyncHandler(async (req, res) => {
+  const filter = {};
+  if (req.query.status) filter.status = req.query.status;
+  if (req.query.search) {
+    filter.title = { $regex: escapeRegex(req.query.search), $options: 'i' };
+  }
+  const tickets = await Ticket.find(filter).sort({ createdAt: -1 });
+  res.json(tickets);
+});
+
+// GET /api/tickets/:id
+const getTicketById = asyncHandler(async (req, res) => {
+  const ticket = await Ticket.findById(req.params.id);
+  if (!ticket) return res.status(404).json({ message: 'Ticket not found' });
+  res.json(ticket);
+});
+
+// PUT /api/tickets/:id
+const updateTicket = asyncHandler(async (req, res) => {
+  const ticket = await Ticket.findByIdAndUpdate(req.params.id, pickFields(req.body), {
+    new: true,
+    runValidators: true,
+  });
+  if (!ticket) return res.status(404).json({ message: 'Ticket not found' });
+  res.json(ticket);
+});
+
+// DELETE /api/tickets/:id
+const deleteTicket = asyncHandler(async (req, res) => {
+  const ticket = await Ticket.findByIdAndDelete(req.params.id);
+  if (!ticket) return res.status(404).json({ message: 'Ticket not found' });
+  res.json({ message: 'Ticket deleted' });
+});
+
+module.exports = { createTicket, getTickets, getTicketById, updateTicket, deleteTicket };
