@@ -21,11 +21,18 @@ const createTicket = asyncHandler(async (req, res) => {
 
 // GET /api/tickets?status=Open&search=login
 const getTickets = asyncHandler(async (req, res) => {
+  const { status, search } = req.query;
   const filter = {};
-  if (req.query.status) filter.status = req.query.status;
-  if (req.query.search) {
-    filter.title = { $regex: escapeRegex(req.query.search), $options: 'i' };
+
+  if (status) filter.status = status;
+
+  if (search !== undefined) {
+    if (typeof search !== 'string') {
+      return res.status(400).json({ message: 'search must be a single text value' });
+    }
+    filter.title = { $regex: escapeRegex(search), $options: 'i' };
   }
+
   const tickets = await Ticket.find(filter).sort({ createdAt: -1 });
   res.json(tickets);
 });

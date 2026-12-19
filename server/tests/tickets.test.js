@@ -65,6 +65,11 @@ describe('Ticket API', () => {
     expect(res.statusCode).toBe(200);
     expect(res.body.every((t) => t.status === 'Open')).toBe(true);
   });
+    test('GET rejects repeated search parameters with 400', async () => {
+    const res = await request(app).get('/api/tickets?search=ab&search=cd');
+
+    expect(res.statusCode).toBe(400);
+  });
 
   test('PUT updates a ticket', async () => {
     const res = await request(app)
