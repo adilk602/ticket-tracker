@@ -43,6 +43,15 @@ describe('Ticket API', () => {
     expect(res.body.message).toBe('Validation failed');
   });
 
+  test('POST treats null priority as missing and uses the default', async () => {
+    const res = await request(app)
+      .post('/api/tickets')
+      .send({ title: 'TEST Null priority', priority: null });
+
+    expect(res.statusCode).toBe(201);
+    expect(res.body.priority).toBe('Medium');
+  });
+
   test('GET lists tickets', async () => {
     const res = await request(app).get('/api/tickets');
 

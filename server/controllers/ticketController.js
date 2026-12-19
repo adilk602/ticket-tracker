@@ -6,7 +6,7 @@ const pickFields = (body = {}) => {
   const allowed = ['title', 'description', 'priority', 'status'];
   const data = {};
   allowed.forEach((key) => {
-    if (body[key] !== undefined) data[key] = body[key];
+        if (body[key] !== undefined && body[key] !== null) data[key] = body[key];
   });
   return data;
 };
