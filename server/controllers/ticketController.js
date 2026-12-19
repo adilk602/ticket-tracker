@@ -1,12 +1,15 @@
 const Ticket = require('../models/Ticket');
 const { asyncHandler } = require('../middleware/errorHandler');
 
-// Only allow these fields from the request body
-const pickFields = (body = {}) => { 
+const ALLOWED_STATUSES = ['Open', 'In Progress', 'Resolved'];
+
+// Only allow these fields from the request body.
+// Undefined and null values are skipped, so the schema defaults apply.
+const pickFields = (body = {}) => {
   const allowed = ['title', 'description', 'priority', 'status'];
   const data = {};
   allowed.forEach((key) => {
-        if (body[key] !== undefined && body[key] !== null) data[key] = body[key];
+    if (body[key] !== undefined && body[key] !== null) data[key] = body[key];
   });
   return data;
 };
@@ -24,7 +27,14 @@ const getTickets = asyncHandler(async (req, res) => {
   const { status, search } = req.query;
   const filter = {};
 
-  if (status) filter.status = status;
+  if (status !== undefined) {
+    if (!ALLOWED_STATUSES.includes(status)) {
+      return res.status(400).json({
+        message: 'status must be Open, In Progress or Resolved',
+      });
+    }
+    filter.status = status;
+  }
 
   if (search !== undefined) {
     if (typeof search !== 'string') {

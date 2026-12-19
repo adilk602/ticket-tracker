@@ -70,6 +70,12 @@ describe('Ticket API', () => {
 
     expect(res.statusCode).toBe(400);
   });
+    test('GET rejects an invalid status filter with 400', async () => {
+    const res = await request(app).get('/api/tickets?status=Closed');
+
+    expect(res.statusCode).toBe(400);
+    expect(res.body.message).toBe('status must be Open, In Progress or Resolved');
+  });
 
   test('PUT updates a ticket', async () => {
     const res = await request(app)
