@@ -1,122 +1,84 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useCallback, useEffect, useState } from 'react';
+import {
+  getTickets, createTicket, updateTicket, deleteTicket, getErrorMessage,
+} from './services/api';
+import TicketForm from './components/TicketForm';
+import TicketList from './components/TicketList';
+import FilterBar from './components/FilterBar';
+import './App.css';
 
-function App() {
-  const [count, setCount] = useState(0)
+export default function App() {
+  const [tickets, setTickets] = useState([]);
+  const [filters, setFilters] = useState({ status: '', search: '' });
+  const [editing, setEditing] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const loadTickets = useCallback(async () => {
+    try {
+      setError('');
+      setLoading(true);
+      setTickets(await getTickets(filters));
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setLoading(false);
+    }
+  }, [filters]);
+
+  // Small delay so we don't call the API on every keystroke
+  useEffect(() => {
+    const timer = setTimeout(loadTickets, 300);
+    return () => clearTimeout(timer);
+  }, [loadTickets]);
+
+  const handleSave = async (data) => {
+    if (editing) await updateTicket(editing._id, data);
+    else await createTicket(data);
+    setEditing(null);
+    await loadTickets();
+  };
+
+  const handleDelete = async (id) => {
+    if (!window.confirm('Delete this ticket?')) return;
+    try {
+      await deleteTicket(id);
+      await loadTickets();
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
+  };
+
+  const handleStatusChange = async (id, status) => {
+    try {
+      await updateTicket(id, { status });
+      await loadTickets();
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
+  };
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+    <div className="container">
+      <h1>Ticket Tracker</h1>
+            <TicketForm
+        key={editing ? editing._id : 'new'}
+        editing={editing}
+        onSave={handleSave}
+        onCancel={() => setEditing(null)}
+      />
+      <FilterBar filters={filters} onChange={setFilters} />
+      {error && <p className="error">{error}</p>}
+      {loading ? (
+        <p className="empty">Loading...</p>
+      ) : (
+        <TicketList
+          tickets={tickets}
+          onEdit={setEditing}
+          onDelete={handleDelete}
+          onStatusChange={handleStatusChange}
+        />
+      )}
+    </div>
+  );
 }
-
-export default App
