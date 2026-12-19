@@ -36,6 +36,13 @@ describe('Ticket API', () => {
     expect(res.body.message).toBe('Validation failed');
   });
 
+  test('POST with no body returns 400 instead of crashing', async () => {
+    const res = await request(app).post('/api/tickets');
+
+    expect(res.statusCode).toBe(400);
+    expect(res.body.message).toBe('Validation failed');
+  });
+
   test('GET lists tickets', async () => {
     const res = await request(app).get('/api/tickets');
 

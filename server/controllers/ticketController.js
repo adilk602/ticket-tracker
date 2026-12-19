@@ -2,7 +2,7 @@ const Ticket = require('../models/Ticket');
 const { asyncHandler } = require('../middleware/errorHandler');
 
 // Only allow these fields from the request body
-const pickFields = (body) => {
+const pickFields = (body = {}) => { 
   const allowed = ['title', 'description', 'priority', 'status'];
   const data = {};
   allowed.forEach((key) => {
