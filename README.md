@@ -226,31 +226,26 @@ npm run lint
 cd client
 npm run lint
 ```
+## Screenshots
 
-## 9. Screenshots and Demonstration
+### Ticket list and create form
 
-Screenshots can be added to demonstrate the main application workflows.
+![Ticket list and create form](docs/screenshot-list.png)
 
-### Application Screenshots
+The main page shows the New ticket form, the search box and status filter, and the list of tickets with priority badges and status controls.
 
-Add the following screenshots to the repository:
+### Validation error
 
-1. Ticket listing page.
-2. Create ticket form.
-3. Ticket editing functionality.
-4. Validation error message.
-5. Status filtering and title searching.
-6. Ticket deletion functionality.
+![Validation error for a short title](docs/screenshot-validation.png)
 
-Example:
+A title shorter than 3 characters shows "Title must be at least 3 characters" and is not sent to the server.
 
-```markdown
-![Ticket Dashboard](docs/screenshot-list.png)
+### Edit ticket
 
-![Create Ticket](docs/screenshot-validation.png)
+![Edit ticket form](docs/screenshot-edit.png)
 
-![Filter and Search](docs/screenshot-edit.png)
-```
+Clicking Edit fills the form with the ticket's current values. Update saves the changes, and Cancel returns to the create form.
+
 
 ### Application Demonstration
 
