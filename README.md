@@ -245,11 +245,11 @@ Add the following screenshots to the repository:
 Example:
 
 ```markdown
-![Ticket Dashboard](screenshots/dashboard.png)
+![Ticket Dashboard](docs/screenshot-list.png)
 
-![Create Ticket](screenshots/create-ticket.png)
+![Create Ticket](docs/screenshot-validation.png)
 
-![Filter and Search](screenshots/filter-search.png)
+![Filter and Search](docs/screenshot-edit.png)
 ```
 
 ### Application Demonstration
